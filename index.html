@@ -38,8 +38,35 @@ footer{background:#13313a;color:#fff2dc}footer .wrap{display:flex;flex-wrap:wrap
   root.querySelectorAll('a[href^="https:"]').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'});
   root.addEventListener('click',event=>{const b=event.target.closest('[data-jump]');if(b)document.getElementById(b.dataset.jump)?.scrollIntoView()});
   root.querySelector('#share').addEventListener('click',async()=>{const t=root.querySelector('#share-status');try{await navigator.clipboard.writeText(location.href);t.textContent='Ссылка скопирована.'}catch{t.textContent='Скопируйте полную ссылку из адресной строки.'}});
-  document.title='Гаранины и горы · Семейный атлас';
+  document.title=root.querySelector('h1').textContent.trim()+' · Семейный атлас';
   document.querySelector('#locked').hidden=true;root.hidden=false;
  }catch{n.textContent='Ссылка неполная или повреждена. Скопируйте её целиком из семейного чата.'}
 })();
-</script></body></html>
+</script>
+<script>
+(async()=>{
+ const root=document.querySelector('#story');
+ const token=location.hash.match(/^#view=([A-Za-z0-9_-]{43})$/)?.[1];
+ if(!token)return;
+ const decode=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+ try{
+  const key=await crypto.subtle.importKey('raw',decode(token),'AES-GCM',false,['decrypt']);
+  const copy=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:decode('4BqaXVPZFfgBKCW3')},key,decode('XybIqnFU1cSKtD7AyCI+KPGfBAsnmJK4CUaxZJwYKNbr0S9enN1h391Ye2X606+RpLg10DmlrvijGFi4qUXIPn0DdG1NywtSxTaDW0+GRTGVx3MOcEa8M9QTPRkha96bhAPKKOgOHKtaT4t4492SZCnRzQCP+kfqPaPX5l4c3/ebqWWS0WaD1udJx3So3K0ibPJ964+Xd0rw7bIhF6yigzO2EqswwzCMLeQVwHC1cZKa46Nj/i54FWnAgwLJFrfkIjq94i3dNqe1XcnzyIfjlLfpZOiy13az/dJ7LpTw4ybBLUK8uEKWOdFU0PekqasYLI5jxRsfi8V0u4TFc+B6ylhh59ep/YP/rQ+HT5k7+33vfP7v7ZA5uDyppgBxDE+UNIzTzL68QQ4hVDTkFr2C1IozOJM4KgM/dr0BnMTHECmB/CzQGiIfGLLOq3w8DlPvO6RHRwkDKHwQUoCqSR9v3nEKSgM3/gnMdSk0dEpkL3BIMDzzpj++iugmXv3YGG35dIQphzlykVnvzuS4ITOvB/wNGLaNmBw8+SSSLAvsxEz5x57+yVce+IJyeGrIv7d3hj7GrgtmEV3Z3+sUrGOfJ4orQT+3kBkK0AAJ3JuRv+UUgCcWB3kTPPFlJ8BbqJmqTKe/D0934kluw7WYl8YdZPiOMCsXyjiouQ+fHsbVBxkpR4QuLCQxDc3LWQOVnZVlyFsOvY8NJbG3duJ2jYsZXxwjdtTfCjqF5ukh9/op88ORSgmV2NUUQrq2n8TcLkM8s0Zxu19GpPjUfoVFnHa5Ca240kZIvhUJvxqH9RvzTwPSWduAXjW3q7xTFo8Pn1wo1fTh9XCdv/2RzDcUe9jtFCF2tY1q7ozCL83x1tYfbeyplr3cK5bHEtNzJvK+wuoMKzP5a7xECMouyVi8qEt244yEAq18K4sUKuqw7XBa8mKT+dmwbHCunbaO0DRQl4/iuzKhnWPX54tpKX0uF3VW217AE6XkEcsm4qGukDuRiPnRqoetAgzp6G6nJODvrid2kzrpUaTzoA3Ft27edfF7mVRsmfLcAhSIsYV8ezgha/hkRi75qJtMK/ugh5YBAPanhUfLd61zUoW9Jm8JO8uUMdeEZb8wbECiTuwXO+OHoJsjAP+M'))));
+  const apply=()=>{
+   const head=root.querySelector('#route h2');
+   if(!head)return false;
+   head.replaceChildren(copy[0],document.createElement('br'),copy[1]);
+   root.querySelector('.hero-details').textContent=copy[2];
+   root.querySelector('.lead p').append(copy[3]);
+   root.querySelector('.days article p').textContent=copy[4];
+   root.querySelector('.budget-note').append(copy[5]);
+   return true;
+  };
+  if(!apply()){
+   const watch=new MutationObserver(()=>{if(apply())watch.disconnect()});
+   watch.observe(root,{childList:true});
+  }
+ }catch(error){console.error('Atlas copy update unavailable')}
+})();
+</script>
+</body></html>
